@@ -85,6 +85,15 @@ O Kanban é um que ele desenvolveu do zero, inspirado no Trello, na empresa onde
 4. Provar com uns 20 desenhos de peças já fabricadas e registrar os acertos.
 5. Orçamento, quando houver custo de hora das máquinas e preço de material.
 
+## Pendências ao trocar de sessão
+
+- **Banco DEV:** o Diego quer zerá-lo. A conexão está em `mecmind/settings.py` (fora do git). Ainda **não foi zerado**.
+  Rodar primeiro `python3 mecmind-2.0/ferramentas/zerar_dev.py` (só mostra), confirmar com ele que é o DEV e só então
+  usar `--apagar HOST`. Isso substitui a ideia de criar um projeto Neon novo, se ele quiser usar esse banco no 2.0.
+- Depois de zerado: `DATABASE_URL` em `mecmind-2.0/.env` e `python3 ferramentas/mm.py iniciar`.
+- **Kanban:** a tela foi testada só em Postgres local. O próximo passo é o login.
+- O Diego enviou a receita e o código do Kanban da empresa onde trabalha como referência. Não estão no repositório.
+
 ## Para ler em seguida
 
 `../CLAUDE.md` (papel do agente em operação), `02-visao.md`, `03-kanban.md`. Ao concluir algo, atualize este arquivo.
