@@ -16,6 +16,8 @@ Desenho mecânico entra, card no Kanban, matéria-prima, OC e OS saem. Três pil
 3. Opcional, ajuda a ler PDF: `brew install poppler`
 4. Rode `claude` nesta pasta, com o venv ativo, ponha um desenho em `entrada/` e peça: *"analise o desenho X"*.
 
+A tela do Kanban: `python3 kanban/manage.py runserver` e abra http://127.0.0.1:8000.
+
 O teste das contas não precisa de banco: `python3 -m unittest discover -s ferramentas`
 
 ## Mapa
@@ -26,6 +28,7 @@ O teste das contas não precisa de banco: `python3 -m unittest discover -s ferra
 | `.claude/skills/` | Como fazer cada trabalho |
 | `conhecimento/` | A empresa e os catálogos. É o que muda de cliente para cliente |
 | `ferramentas/mm.py` | Cálculo, conferência, banco, OC e OS |
+| `kanban/` | A tela do Kanban |
 | `docs/` | O que veio do v1, a visão, o Kanban e a consultoria |
 
 Esta pasta não depende do resto do MecMind v1. Pode virar um repositório próprio.

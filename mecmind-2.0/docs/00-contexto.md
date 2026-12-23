@@ -25,10 +25,10 @@ O Kanban é um que ele desenvolveu do zero, inspirado no Trello, na empresa onde
 | MecMind v1 (pasta de cima) | Intacto. Django + OpenAI. É só referência: não evoluir |
 | Skills, catálogos, regras | Primeira versão pronta |
 | `ferramentas/mm.py` | Pronto: cálculo, conferência, card, aprovação, OC, OS, estoque |
-| Banco | `banco/schema.sql` pronto. **Ainda não rodou no Neon** |
-| Kanban | Provisório, só tabelas e linha de comando. Sem tela |
+| Banco | `banco/schema.sql` pronto, testado em Postgres 16. **Ainda não rodou no Neon** |
+| Kanban | Primeira tela em `kanban/`, sem login (ver `03-kanban.md`) |
 | Orçamento | Não existe |
-| Git | Esta pasta ainda **não foi commitada** |
+| Git | Commitada. `ferramentas/zerar_dev.py` zera o banco DEV do v1, na máquina do Diego |
 
 ### O que foi testado
 
@@ -81,9 +81,18 @@ O Kanban é um que ele desenvolveu do zero, inspirado no Trello, na empresa onde
 
 1. Criar um projeto Neon novo, preencher `.env`, rodar `mm.py iniciar` (passo a passo no `README.md`).
 2. Rodar um desenho pela skill `novo-desenho` e corrigir o que falhar nas skills.
-3. Receber os detalhes do Kanban e trocar o provisório.
+3. Login no Kanban, depois aprovar e emitir pela tela.
 4. Provar com uns 20 desenhos de peças já fabricadas e registrar os acertos.
 5. Orçamento, quando houver custo de hora das máquinas e preço de material.
+
+## Pendências ao trocar de sessão
+
+- **Banco DEV:** o Diego quer zerá-lo. A conexão está em `mecmind/settings.py` (fora do git). Ainda **não foi zerado**.
+  Rodar primeiro `python3 mecmind-2.0/ferramentas/zerar_dev.py` (só mostra), confirmar com ele que é o DEV e só então
+  usar `--apagar HOST`. Isso substitui a ideia de criar um projeto Neon novo, se ele quiser usar esse banco no 2.0.
+- Depois de zerado: `DATABASE_URL` em `mecmind-2.0/.env` e `python3 ferramentas/mm.py iniciar`.
+- **Kanban:** a tela foi testada só em Postgres local. O próximo passo é o login.
+- O Diego enviou a receita e o código do Kanban da empresa onde trabalha como referência. Não estão no repositório.
 
 ## Para ler em seguida
 

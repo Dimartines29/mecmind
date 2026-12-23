@@ -1,5 +1,5 @@
 -- MecMind 2.0: um banco (projeto Neon) por cliente. Pode rodar mais de uma vez.
--- As tabelas de Kanban são provisórias: serão trocadas pelas do Kanban próprio (docs/03-kanban.md).
+-- Kanban: listas, cards, anexos e comentarios. A tela fica em kanban/ (docs/03-kanban.md).
 create schema if not exists mecmind;
 set local search_path to mecmind;
 
@@ -14,8 +14,10 @@ create table if not exists cards (
   id serial primary key, lista_id int not null references listas(id),
   titulo text not null, cliente text, codigo_desenho text, revisao text,
   quantidade int not null check (quantidade > 0), prazo date,
+  posicao int not null default 0, arquivado boolean not null default false,
   criado_em timestamptz not null default now(), atualizado_em timestamptz not null default now()
 );
+create index if not exists cards_ordem on cards (lista_id, posicao);
 create table if not exists anexos (
   id serial primary key, card_id int not null references cards(id) on delete cascade,
   nome text not null, mime text not null, tamanho int not null, sha256 text not null, conteudo bytea not null,

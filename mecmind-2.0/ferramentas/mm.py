@@ -328,8 +328,47 @@ def mover(con, cid, lista, autor='mecmind'):
     if not l:
         nomes = ', '.join(r['nome'] for r in con.execute('select nome from listas order by posicao'))
         raise Erro(f'lista {lista!r} não existe. Listas: {nomes}')
-    con.execute('update cards set lista_id = %s, atualizado_em = now() where id = %s', (l['id'], cid))
+    posicionar(con, cid, l['id'])
     comentar(con, cid, f'Movido para {l["nome"]}', autor)
+
+
+def posicionar(con, cid, lista_id, indice=None):
+    """Põe o card na lista, no índice pedido (ou no fim), e renumera a lista. Arquivados não contam."""
+    # Trava as listas envolvidas: dois arrastes ao mesmo tempo não embaralham a ordem.
+    origem = con.execute('select lista_id from cards where id = %s', (cid,)).fetchone()['lista_id']
+    con.execute('select id from listas where id = any(%s) order by id for update', ([origem, lista_id],))
+    ordem = [r['id'] for r in con.execute('select id from cards where lista_id = %s and id <> %s and not arquivado '
+                                          'order by posicao, id', (lista_id, cid))]
+    ordem.insert(len(ordem) if indice is None else max(0, min(indice, len(ordem))), cid)
+    con.execute('update cards set lista_id = %s, atualizado_em = now() where id = %s', (lista_id, cid))
+    renumerar(con, ordem)
+    if origem != lista_id:
+        renumerar(con, [r['id'] for r in con.execute('select id from cards where lista_id = %s and not arquivado '
+                                                     'order by posicao, id', (origem,))])
+
+
+def renumerar(con, ids):
+    con.execute('update cards c set posicao = n.ordem - 1 from unnest(%s::int[]) with ordinality as n(id, ordem) '
+                'where c.id = n.id', (ids,))
+
+
+def criar_card(con, titulo, quantidade, nome_arquivo, conteudo, cliente=None, codigo=None, revisao=None,
+               prazo=None, repetir=False, autor='mecmind'):
+    if quantidade < 1:
+        raise Erro('quantidade precisa ser ao menos 1')
+    con.execute('select pg_advisory_xact_lock(727001)')
+    rep = con.execute('select card_id from anexos where sha256 = %s order by card_id limit 1',
+                      (hashlib.sha256(conteudo).hexdigest(),)).fetchone()
+    if rep and not repetir:
+        raise Erro(f'este desenho já está no card {rep["card_id"]}. Se for um novo pedido, marque como repetido (--repetir)')
+    lista = con.execute('select id from listas order by posicao limit 1').fetchone()
+    cid = con.execute('insert into cards (lista_id, titulo, cliente, codigo_desenho, revisao, quantidade, prazo) '
+                      'values (%s,%s,%s,%s,%s,%s,%s) returning id',
+                      (lista['id'], titulo, cliente, codigo, revisao, quantidade, prazo)).fetchone()['id']
+    posicionar(con, cid, lista['id'])
+    anexar(con, cid, nome_arquivo, conteudo)
+    comentar(con, cid, f'Card criado a partir do desenho {nome_arquivo}', autor)
+    return cid
 
 
 def comentar(con, cid, texto, autor='mecmind'):
@@ -387,28 +426,16 @@ def cmd_novo_card(a):
     arq = Path(a.desenho).expanduser()
     if not arq.is_file():
         raise Erro(f'desenho não encontrado: {arq}')
-    dados = arq.read_bytes()
-    if a.quantidade < 1:
-        raise Erro('quantidade precisa ser ao menos 1')
     with conectar() as con:
-        con.execute('select pg_advisory_xact_lock(727001)')
-        rep = con.execute('select card_id from anexos where sha256 = %s order by card_id limit 1',
-                          (hashlib.sha256(dados).hexdigest(),)).fetchone()
-        if rep and not a.repetir:
-            raise Erro(f'este desenho já está no card {rep["card_id"]}. Se for um novo pedido, use --repetir')
-        lista = con.execute('select id from listas order by posicao limit 1').fetchone()
-        c = con.execute('insert into cards (lista_id, titulo, cliente, codigo_desenho, revisao, quantidade, prazo) '
-                        'values (%s,%s,%s,%s,%s,%s,%s) returning id',
-                        (lista['id'], a.titulo, a.cliente, a.codigo, a.revisao, a.quantidade, a.prazo)).fetchone()
-        anexar(con, c['id'], arq.name, dados)
-        comentar(con, c['id'], f'Card criado a partir do desenho {arq.name}')
-    print(f'Card {c["id"]} criado com o desenho anexado.')
+        cid = criar_card(con, a.titulo, a.quantidade, arq.name, arq.read_bytes(), a.cliente, a.codigo, a.revisao,
+                         a.prazo, a.repetir)
+    print(f'Card {cid} criado com o desenho anexado.')
 
 
 def cmd_board(a):
     with conectar() as con:
         for l in con.execute('select * from listas order by posicao').fetchall():
-            cs = con.execute('select * from cards where lista_id = %s order by prazo nulls last, id', (l['id'],)).fetchall()
+            cs = con.execute('select * from cards where lista_id = %s and not arquivado order by posicao, id', (l['id'],)).fetchall()
             print(f'\n{l["nome"]} ({len(cs)})')
             for c in cs:
                 print(f'  #{c["id"]} {c["titulo"]} | {c["quantidade"]} pç' + (f' | prazo {c["prazo"]:%d/%m/%Y}' if c['prazo'] else ''))
