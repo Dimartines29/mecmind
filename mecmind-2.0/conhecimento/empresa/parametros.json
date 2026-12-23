@@ -1,0 +1,9 @@
+{
+  "empresa": "EMPRESA EXEMPLO",
+  "sobremetal_diametro_mm": 10,
+  "sobremetal_comprimento_mm": 10,
+  "sobremetal_espessura_mm": 10,
+  "perda_por_corte_mm": 3,
+  "excesso_maximo_diametro_estoque_mm": 20,
+  "alerta_relacao_bruto_acabado": 6
+}

@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": ["Bash(python3 ferramentas/mm.py *)"],
+    "ask": ["Bash(python3 ferramentas/mm.py aprovar *)", "Bash(python3 ferramentas/mm.py gerar-ordens *)"],
+    "deny": ["Read(./.env)"]
+  }
+}

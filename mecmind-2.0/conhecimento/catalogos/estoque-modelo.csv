@@ -1,0 +1,4 @@
+codigo,descricao,forma,material,diametro_mm,espessura_mm,comprimento_mm,largura_mm,quantidade
+BR-001,"Barra redonda 2""",barra,SAE 1045,50.8,,3000,,2
+CH-001,"Chapa 1/4""",chapa,SAE 1020,,6.35,2000,1000,1
+TB-001,Tubo 50.8x3,tubo,SAE 1020,50.8,3,6000,,1

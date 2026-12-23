@@ -1,0 +1,15 @@
+nome,tipo,capacidade
+Torno CNC Romi GL300,torneamento,Ø500 mm
+Torno CNC Mazak QT-200,torneamento,Ø400 mm
+Torno convencional Nardini ND320,torneamento,
+Centro de usinagem Romi Discovery 1000,fresamento,1000x600x600 mm
+Centro de usinagem Haas VF-3,fresamento,1016x508x635 mm
+Fresa convencional,fresamento,
+Serra fita automática,corte,
+Guilhotina hidráulica,corte,3000x6 mm
+Plasma CNC,corte,
+Prensa dobradeira,dobra,100 t
+Solda MIG/MAG,solda,
+Solda TIG,solda,
+Cabine de pintura,acabamento,
+Bancada,ajustagem e inspeção,
