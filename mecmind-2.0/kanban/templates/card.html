@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}{{ card.titulo }}{% endblock %}
+{% block corpo %}
+<article class="detalhe">
+  <h1>#{{ card.id|stringformat:'d' }} {{ card.titulo }}</h1>
+  <p>{{ card.lista }}{% if card.arquivado %} (arquivado){% endif %} · {{ card.quantidade }} pç · cliente: {{ card.cliente|default:"-" }} · prazo: {{ card.prazo|date:"d/m/Y"|default:"-" }}</p>
+
+  <h2>Anexos</h2>
+  <ul>{% for a in anexos %}<li><a href="{% url 'anexo' a.id %}" target="_blank" rel="noopener">{{ a.nome }}</a> ({{ a.tamanho|filesizeformat }})</li>{% endfor %}</ul>
+
+  {% if analise %}
+  <h2>Análise v{{ analise.versao }}: {{ analise.status }}</h2>
+  <ul>
+    {% for m in analise.materia %}<li>{{ m.por_conjunto }} por conjunto: {{ m.descricao }}</li>{% endfor %}
+    {% for b in analise.bloqueios %}<li class="erro">BLOQUEIO: {{ b }}</li>{% endfor %}
+    {% for v in analise.avisos %}<li>Aviso: {{ v }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  <h2>Histórico</h2>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="acao" value="comentar">
+    <input name="autor" placeholder="Seu nome" required>
+    <input name="texto" placeholder="Comentário" required>
+    <button>Comentar</button>
+  </form>
+  <ul>{% for m in comentarios %}<li><small>{{ m.criado_em|date:"d/m H:i" }} · {{ m.autor }}</small><br>{{ m.texto }}</li>{% endfor %}</ul>
+
+  {% if not card.arquivado %}
+  <form method="post">{% csrf_token %}<input type="hidden" name="acao" value="arquivar"><button>Arquivar card</button></form>
+  {% endif %}
+</article>
+{% endblock %}

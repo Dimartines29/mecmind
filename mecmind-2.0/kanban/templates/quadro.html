@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block corpo %}
+{% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
+<details class="novo" {% if erro %}open{% endif %}>
+  <summary>Novo card</summary>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input name="titulo" placeholder="Título" required>
+    <input name="cliente" placeholder="Cliente">
+    <input name="quantidade" type="number" min="1" value="1" required aria-label="Quantidade">
+    <input name="prazo" type="date" aria-label="Prazo">
+    <input name="desenho" type="file" accept=".pdf,image/*" required>
+    <label><input name="repetir" type="checkbox"> Pedido novo de um desenho repetido</label>
+    <button>Criar</button>
+  </form>
+</details>
+<main class="quadro" data-url-mover="{% url 'mover' %}" data-csrf="{{ csrf_token }}">
+  {% for lista in listas %}
+  <section class="lista" data-lista="{{ lista.id|stringformat:'d' }}">
+    <h2>{{ lista.nome }}</h2>
+    <div class="cards">
+      {% for c in lista.cards %}
+      <a class="card" draggable="true" data-card="{{ c.id|stringformat:'d' }}" href="{% url 'card' c.id %}">
+        <strong>#{{ c.id|stringformat:'d' }} {{ c.titulo }}</strong>
+        <span>{{ c.quantidade }} pç{% if c.cliente %} · {{ c.cliente }}{% endif %}{% if c.prazo %} · {{ c.prazo|date:"d/m" }}{% endif %}</span>
+        {% if c.analise %}<span class="selo {% if c.bloqueios %}bloqueado{% endif %}">{{ c.analise }}{% if c.bloqueios %} · {{ c.bloqueios }} bloqueio(s){% endif %}</span>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</main>
+<script src="/static/arraste.js"></script>
+{% endblock %}
